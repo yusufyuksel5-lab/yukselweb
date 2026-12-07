@@ -1,0 +1,35 @@
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/hizmetler.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/profil.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/panel.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/style.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/js.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/portfolio.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/brand-logo.png
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/favicon*.png
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/favicon.ico
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/sitemap.xml
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/robots.txt
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
