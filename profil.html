@@ -77,8 +77,58 @@ function setBusy(button,busy,label){button.disabled=busy;button.textContent=busy
 async function validateProfileImage(file){if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>2097152)return false;try{const bitmap=await createImageBitmap(file);const valid=bitmap.width>0&&bitmap.height>0&&bitmap.width<=4096&&bitmap.height<=4096;bitmap.close();return valid;}catch{return false;}}
 function avatarFallback(){return "data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#EFECE6"/><circle cx="50" cy="38" r="18" fill="#82807A"/><path d="M16 96c2-23 14-35 34-35s32 12 34 35" fill="#82807A"/></svg>');}
 function setAvatar(url,name=""){const source=url||avatarFallback();$("profileAvatarPreview").src=source;$("summaryAvatar").src=source;const initials=(name.trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toLocaleUpperCase("tr-TR"))||"Y";$("summaryInitials").textContent=initials;}
-async function initProfile(){try{const {data:{session},error:sessionError}=await sb.auth.getSession();if(sessionError)throw sessionError;if(!session){$("signedOut").classList.remove("hidden");$("profilePage").classList.add("hidden");$("logoutBtn").classList.add("hidden");return;}currentUser=session.user;$("profilePage").classList.remove("hidden");$("signedOut").classList.add("hidden");$("logoutBtn").classList.remove("hidden");const {data:profile,error}=await sb.from("profiles").select("id,full_name,phone,avatar_url,role").eq("id",currentUser.id).maybeSingle();if(error)throw error;currentProfile=profile||{id:currentUser.id,full_name:currentUser.user_metadata?.full_name||"",phone:currentUser.user_metadata?.phone||"",avatar_url:null,role:"customer"};$("profileName").value=currentProfile.full_name||"";$("profilePhone").value=currentProfile.phone||"";$("profileEmail").value=currentUser.email||"";$("summaryName").textContent=currentProfile.full_name||"Hesabım";$("summaryEmail").textContent=currentUser.email||"";const confirmed=Boolean(currentUser.email_confirmed_at);$("emailStatus").textContent=confirmed?"E-posta doğrulandı":"E-posta doğrulaması bekliyor";$("emailStatus").classList.toggle("is-confirmed",confirmed);$("emailStatus").classList.toggle("is-pending",!confirmed);setAvatar(currentProfile.avatar_url,currentProfile.full_name||"");}catch(error){$("signedOut").classList.remove("hidden");$("profilePage").classList.add("hidden");showAccountMessage("signedOutAlert","Hesap bilgileri yüklenemedi. Lütfen yeniden giriş yapıp tekrar deneyin.");}}
-$("profileAvatarFile").addEventListener("change",async()=>{const file=$("profileAvatarFile").files[0];if(!file)return;if(!(await validateProfileImage(file))){$("profileAvatarFile").value="";$("avatarFileName").textContent="Geçerli bir JPG, PNG veya WebP görseli seçin (en fazla 2 MB ve 4096 × 4096 piksel).";return;}removeAvatar=false;$("avatarFileName").textContent=file.name;const reader=new FileReader();reader.onload=()=>setAvatar(reader.result,$("profileName").value);reader.readAsDataURL(file);});
+async function initProfile(){
+  let session=null;
+  try {
+    const result=await sb.auth.getSession();
+    if(result.error) throw result.error;
+    session=result.data.session;
+  } catch(error) {
+    console.error('Oturum bilgisi okunamadı:',error);
+    $('signedOut').classList.remove('hidden');
+    $('profilePage').classList.add('hidden');
+    $('logoutBtn').classList.add('hidden');
+    showAccountMessage('signedOutAlert','Oturum bilgisi okunamadı. Müşteri panelinden yeniden giriş yapın.');
+    return;
+  }
+  if(!session){
+    $('signedOut').classList.remove('hidden');
+    $('profilePage').classList.add('hidden');
+    $('logoutBtn').classList.add('hidden');
+    return;
+  }
+  currentUser=session.user;
+  $('profilePage').classList.remove('hidden');
+  $('signedOut').classList.add('hidden');
+  $('logoutBtn').classList.remove('hidden');
+
+  let profile=null,profileLoadError=null;
+  const fullResult=await sb.from('profiles').select('id,full_name,phone,avatar_url,role').eq('id',currentUser.id).maybeSingle();
+  profile=fullResult.data;
+  profileLoadError=fullResult.error;
+  if(profileLoadError){
+    console.error('Profil tablosu ayrıntılı sorgu hatası:',profileLoadError);
+    const fallbackResult=await sb.from('profiles').select('id,full_name,phone,role').eq('id',currentUser.id).maybeSingle();
+    profile=fallbackResult.data;
+    profileLoadError=fallbackResult.error||profileLoadError;
+  }
+  currentProfile=profile||{id:currentUser.id,full_name:currentUser.user_metadata?.full_name||'',phone:currentUser.user_metadata?.phone||'',avatar_url:null,role:'customer'};
+  $('profileName').value=currentProfile.full_name||'';
+  $('profilePhone').value=currentProfile.phone||'';
+  $('profileEmail').value=currentUser.email||'';
+  $('summaryName').textContent=currentProfile.full_name||'Hesabım';
+  $('summaryEmail').textContent=currentUser.email||'';
+  const confirmed=Boolean(currentUser.email_confirmed_at);
+  $('emailStatus').textContent=confirmed?'E-posta doğrulandı':'E-posta doğrulaması bekliyor';
+  $('emailStatus').classList.toggle('is-confirmed',confirmed);
+  $('emailStatus').classList.toggle('is-pending',!confirmed);
+  setAvatar(currentProfile.avatar_url,currentProfile.full_name||'');
+  if(profileLoadError){
+    showAccountMessage('profileAlert','Oturumunuz açık; ancak profil tablosuna erişilemiyor. Supabase SQL kurulumunu uygulayın. Hesap bilgileriniz geçici olarak oturum verilerinden gösteriliyor.');
+  } else if(!profile){
+    showAccountMessage('profileAlert','Profil kaydınız henüz oluşturulmadı. Bilgilerinizi kaydettiğinizde kayıt oluşturulacak.',false);
+  }
+}$("profileAvatarFile").addEventListener("change",async()=>{const file=$("profileAvatarFile").files[0];if(!file)return;if(!(await validateProfileImage(file))){$("profileAvatarFile").value="";$("avatarFileName").textContent="Geçerli bir JPG, PNG veya WebP görseli seçin (en fazla 2 MB ve 4096 × 4096 piksel).";return;}removeAvatar=false;$("avatarFileName").textContent=file.name;const reader=new FileReader();reader.onload=()=>setAvatar(reader.result,$("profileName").value);reader.readAsDataURL(file);});
 $("profileName").addEventListener("input",()=>{$("summaryName").textContent=$("profileName").value.trim()||"Hesabım";if(!$("profileAvatarFile").files[0]&&!currentProfile?.avatar_url)setAvatar(null,$("profileName").value);});
 $("removeAvatarBtn").addEventListener("click",()=>{removeAvatar=true;$("profileAvatarFile").value="";$("avatarFileName").textContent="Fotoğraf kaldırılacak. Değişikliği kaydetmeyi unutmayın.";setAvatar(null,$("profileName").value);});
 $("profileForm").addEventListener("submit",async event=>{event.preventDefault();if(!currentUser||!currentProfile)return;const name=$("profileName").value.trim(),phone=$("profilePhone").value.trim(),email=$("profileEmail").value.trim(),emailChanged=email!==currentUser.email,file=$("profileAvatarFile").files[0],currentPassword=$("currentPassword").value;if(name.length<3)return showAccountMessage("profileAlert","Ad soyad en az 3 karakter olmalı.");if(!email||!$("profileEmail").checkValidity())return showAccountMessage("profileAlert","Geçerli bir e-posta adresi girin.");if(file&&!(await validateProfileImage(file)))return showAccountMessage("profileAlert","Geçerli bir JPG, PNG veya WebP görseli seçin (en fazla 2 MB ve 4096 × 4096 piksel).");if(emailChanged&&!currentPassword)return showAccountMessage("profileAlert","E-posta adresini değiştirmek için önce mevcut parolanızı girip güvenlik bölümünde doğrulayın.");const button=$("saveProfileBtn");setBusy(button,true,"Değişiklikleri kaydet");if(emailChanged){const {data,error}=await sb.auth.signInWithPassword({email:currentUser.email,password:currentPassword});if(error){setBusy(button,false,"Değişiklikleri kaydet");return showAccountMessage("profileAlert","Mevcut parola doğrulanamadı. Bilgilerinizi kontrol edip yeniden deneyin.");}currentUser=data.user;}let avatar=removeAvatar?null:(currentProfile.avatar_url||null);if(file){const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=currentUser.id+"/avatar-"+Date.now()+"."+ext;const {error}=await sb.storage.from("avatars").upload(path,file,{upsert:true,contentType:file.type});if(error){setBusy(button,false,"Değişiklikleri kaydet");return showAccountMessage("profileAlert","Fotoğraf yüklenemedi. JPG, PNG veya WebP dosyası seçin; depolama ayarını da kontrol edin.");}avatar=sb.storage.from("avatars").getPublicUrl(path).data.publicUrl;}const {error:profileError}=await sb.from("profiles").upsert({id:currentUser.id,full_name:name,phone,avatar_url:avatar},{onConflict:"id"});if(profileError){setBusy(button,false,"Değişiklikleri kaydet");return showAccountMessage("profileAlert","Profil bilgileri kaydedilemedi. Veritabanı kurulumunu kontrol edip tekrar deneyin.");}let emailNeedsConfirm=false;if(emailChanged){const {error}=await sb.auth.updateUser({email});if(error){setBusy(button,false,"Değişiklikleri kaydet");currentProfile={...currentProfile,full_name:name,phone,avatar_url:avatar};return showAccountMessage("profileAlert","Profiliniz kaydedildi ancak e-posta değişikliği başlatılamadı. E-posta adresini kontrol edin.");}emailNeedsConfirm=true;}currentProfile={...currentProfile,full_name:name,phone,avatar_url:avatar};$("summaryName").textContent=name||"Hesabım";$("summaryEmail").textContent=emailChanged?currentUser.email:email;setAvatar(avatar,name);removeAvatar=false;$("currentPassword").value="";$("profileAvatarFile").value="";$("avatarFileName").textContent="JPG, PNG veya WebP · en fazla 2 MB";setBusy(button,false,"Değişiklikleri kaydet");showAccountMessage("profileAlert",emailNeedsConfirm?"Profiliniz kaydedildi. E-posta değişikliğini tamamlamak için yeni adresinize gelen onay bağlantısını açın.":"Profil bilgileriniz kaydedildi.",false);});

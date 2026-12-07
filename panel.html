@@ -399,7 +399,7 @@
         document.getElementById("authSection").classList.add("hidden");
         document.getElementById("logoutBtn").classList.remove("hidden");
 
-        const { data: prof } = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
+        const { data: prof } = await sb.from("profiles").select("id,full_name,phone,role").eq("id", currentUser.id).single();
         currentProfile = prof || { full_name: currentUser.email, phone: "", role: "customer" };
 
         if (currentProfile.role === "admin") {
