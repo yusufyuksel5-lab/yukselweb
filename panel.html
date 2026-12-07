@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Müşteri & Yönetim Merkezi — Yüksel Tasarım & Web</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .panel-wrap { padding: 56px 0 96px; min-height: 82vh; }
+        .auth-card, .dash-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 8px; padding: 36px; max-width: 500px; margin: 0 auto;
+            box-shadow: 0 12px 32px rgba(20, 20, 19, 0.04);
+        }
+        .dash-grid { display: grid; grid-template-columns: 1fr; gap: 32px; }
+        @media(min-width: 900px) { .dash-grid { grid-template-columns: 1fr 1.35fr; } }
+        .dash-card { max-width: 100%; margin: 0; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--ink); }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 12px 14px; border: 1px solid var(--border);
+            border-radius: var(--radius); font-family: inherit; font-size: 0.95rem; background: var(--bg);
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none; border-color: var(--accent);
+        }
+        .input-error { border-color: #B91C1C !important; background-color: #FEF2F2 !important; }
+        .alert-box {
+            padding: 12px 14px; border-radius: var(--radius); font-size: 0.88rem;
+            font-weight: 500; margin-bottom: 18px; display: none;
+        }
+        .alert-error { background: #FEF2F2; color: #991B1B; border: 1px solid #F87171; display: block; }
+        .alert-success { background: #ECFDF5; color: #065F46; border: 1px solid #34D399; display: block; }
+        .switch-link {
+            margin-top: 20px; text-align: center; font-size: 0.9rem; color: var(--ink-secondary);
+            padding-top: 18px; border-top: 1px solid var(--border);
+        }
+        .switch-link button {
+            background: none; border: none; color: var(--accent); font-weight: 700;
+            cursor: pointer; text-decoration: underline; font-size: 0.9rem;
+        }
+        .order-item { border: 1px solid var(--border); background: var(--bg); padding: 18px; border-radius: 6px; margin-bottom: 14px; }
+        .order-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+        .badge { background: rgba(27,67,50,0.12); color: var(--accent); padding: 4px 10px; border-radius: 4px; font-size: 0.78rem; font-weight: 700; }
+        .admin-badge { background: #141413; color: #F6F5F0; padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; }
+        .hidden { display: none !important; }
+        .msg-divider { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--border); }
+        .status-select { padding: 6px 10px; border-radius: 4px; border: 1px solid var(--border); font-size: 0.82rem; font-weight: 600; background: var(--surface); }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <div class="container nav-inner">
+        <a href="index.html" class="brand"><span class="pulse-dot"></span><span>Yüksel <strong>Tasarım & Web</strong></span></a>
+        <div class="nav-actions">
+            <a href="index.html" class="btn btn-outline btn-sm">← Ana Sayfaya Dön</a>
+            <button id="logoutBtn" class="btn btn-dark btn-sm hidden">Güvenli Çıkış</button>
+        </div>
+    </div>
+</header>
+
+<main class="container panel-wrap">
+
+    <!-- 1. EKRAN: GİRİŞ YAP EKRANI (AYRI EKRAN) -->
+    <div id="loginView" class="auth-card">
+        <p class="eyebrow" style="margin-bottom:8px;">Müşteri & Yönetici Girişi</p>
+        <h1 style="font-family:'Instrument Serif',serif; font-size:2.3rem; font-weight:400; margin-bottom:8px;">Hesabınıza Giriş Yapın</h1>
+        <p style="font-size:0.9rem; color:var(--ink-secondary); margin-bottom:24px;">Siparişlerinizi takip etmek veya yeni proje başlatmak için oturum açın.</p>
+
+        <div id="loginAlert" class="alert-box"></div>
+
+        <form id="loginForm" novalidate>
+            <div class="form-group">
+                <label>E-Posta Adresiniz *</label>
+                <input type="email" id="loginEmail" placeholder="ornek@firma.com">
+            </div>
+            <div class="form-group">
+                <label>Şifreniz *</label>
+                <input type="password" id="loginPass" placeholder="••••••••">
+            </div>
+            <button type="submit" id="loginSubmitBtn" class="btn btn-dark" style="width:100%;">Giriş Yap</button>
+        </form>
+
+        <div class="switch-link">
+            Henüz hesabınız yok mu? <button type="button" id="goToRegisterBtn">Yeni Üyelik Oluşturun →</button>
+        </div>
+
+        <!-- Üye Olmadan Hızlı İleti Formu -->
+        <div class="msg-divider">
+            <h3 style="font-size:1.05rem; margin-bottom:6px;">Üye Olmadan Hızlı İleti Gönderin</h3>
+            <p style="font-size:0.84rem; color:var(--ink-secondary); margin-bottom:14px;">Mesajınız doğrudan e-posta adresimize düşer.</p>
+            <div id="quickAlert" class="alert-box"></div>
+            <form id="quickMsgForm" novalidate>
+                <div class="form-group"><input type="text" id="msgName" placeholder="Adınız Soyadınız *"></div>
+                <div class="form-group"><input type="text" id="msgContact" placeholder="Telefon veya E-posta *"></div>
+                <div class="form-group"><textarea id="msgText" rows="3" placeholder="Mesajınız... *"></textarea></div>
+                <button type="submit" id="quickSubmitBtn" class="btn btn-outline" style="width:100%;">İleti Gönder</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. EKRAN: ÜYE OL EKRANI (TAMAMEN AYRI VE SIKI DOĞRULAMALI) -->
+    <div id="registerView" class="auth-card hidden">
+        <p class="eyebrow" style="margin-bottom:8px;">Yeni Müşteri Kaydı</p>
+        <h1 style="font-family:'Instrument Serif',serif; font-size:2.3rem; font-weight:400; margin-bottom:8px;">Ücretsiz Hesap Oluşturun</h1>
+        <p style="font-size:0.9rem; color:var(--ink-secondary); margin-bottom:24px;">Tüm alanların eksiksiz doldurulması zorunludur.</p>
+
+        <div id="registerAlert" class="alert-box"></div>
+
+        <form id="registerForm" novalidate>
+            <div class="form-group">
+                <label>Adınız Soyadınız / Firma Adı *</label>
+                <input type="text" id="regName" placeholder="Örn: Ahmet Yılmaz">
+            </div>
+            <div class="form-group">
+                <label>Telefon Numaranız *</label>
+                <input type="tel" id="regPhone" placeholder="Örn: 0555 123 45 67">
+            </div>
+            <div class="form-group">
+                <label>E-Posta Adresiniz *</label>
+                <input type="email" id="regEmail" placeholder="ornek@firma.com">
+            </div>
+            <div class="form-group">
+                <label>Şifre Belirleyin (En az 6 karakter) *</label>
+                <input type="password" id="regPass" placeholder="En az 6 karakter">
+            </div>
+            <div class="form-group">
+                <label>Şifre Tekrar *</label>
+                <input type="password" id="regPassConfirm" placeholder="Şifrenizi tekrar girin">
+            </div>
+            <button type="submit" id="registerSubmitBtn" class="btn btn-dark" style="width:100%;">Kaydı Tamamla</button>
+        </form>
+
+        <div class="switch-link">
+            Zaten üye misiniz? <button type="button" id="goToLoginBtn">← Giriş Ekranına Dön</button>
+        </div>
+    </div>
+
+    <!-- 3. EKRAN: MÜŞTERİ PANELİ (SİPARİŞLERİM) -->
+    <div id="customerDashboard" class="hidden">
+        <div style="margin-bottom:32px;">
+            <p class="eyebrow">Müşteri Yönetim Merkezi</p>
+            <h1 style="font-family:'Instrument Serif',serif; font-size:2.6rem; font-weight:400;">Tekrar Hoş Geldiniz, <span id="welcomeUserName"></span></h1>
+            <p style="color:var(--ink-secondary); font-size:0.92rem;">Sistem bilgilerinizi hatırladı. Yeni sipariş oluşturabilir veya mevcut projelerinizi takip edebilirsiniz.</p>
+        </div>
+
+        <div class="dash-grid">
+            <div class="dash-card">
+                <h2 style="font-size:1.3rem; margin-bottom:16px;">Yeni Proje / Taslak Siparişi</h2>
+                <div id="orderAlert" class="alert-box"></div>
+                <form id="orderForm" novalidate>
+                    <div class="form-group">
+                        <label>Adınız Soyadınız / Firma Adı *</label>
+                        <input type="text" id="ordName">
+                    </div>
+                    <div class="form-group">
+                        <label>Telefon Numaranız *</label>
+                        <input type="tel" id="ordPhone">
+                    </div>
+                    <div class="form-group">
+                        <label>Hizmet Türü *</label>
+                        <select id="ordService">
+                            <option value="Kurumsal Web Sitesi Tasarımı">01 — Kurumsal Web Sitesi Tasarımı</option>
+                            <option value="Yüksek Dönüşümlü Tanıtım Sayfası">02 — Yüksek Dönüşümlü Tanıtım Sayfası</option>
+                            <option value="Mevcut Web Sitesi Yenileme (Redesign)">03 — Mevcut Web Sitesi Yenileme</option>
+                            <option value="Özel Yönetim Paneli & Veritabanı">04 — Özel Yönetim Paneli & Veritabanı</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Proje Detayları & Beklentileriniz *</label>
+                        <textarea id="ordDetails" rows="4" placeholder="Sektörünüz, varsa alan adınız ve istekleriniz..."></textarea>
+                    </div>
+                    <button type="submit" id="orderSubmitBtn" class="btn btn-dark" style="width:100%;">Siparişi Oluştur & Gönder</button>
+                </form>
+            </div>
+
+            <div class="dash-card">
+                <h2 style="font-size:1.3rem; margin-bottom:16px;">Siparişlerim</h2>
+                <div id="customerOrdersList">Yükleniyor...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. EKRAN: GİZLİ YÖNETİCİ (ADMIN) PANELİ -->
+    <div id="adminDashboard" class="hidden">
+        <div style="margin-bottom:32px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+            <div>
+                <span class="admin-badge">GİZLİ YÖNETİCİ PANELİ</span>
+                <h1 style="font-family:'Instrument Serif',serif; font-size:2.6rem; font-weight:400; margin-top:8px;">Yüksel Tasarım — Kontrol Merkezi</h1>
+            </div>
+            <button type="button" id="refreshAdminBtn" class="btn btn-outline btn-sm">Verileri Yenile</button>
+        </div>
+
+        <div class="dash-grid">
+            <div class="dash-card">
+                <h2 style="font-size:1.3rem; margin-bottom:16px;">Tüm Müşteri Siparişleri</h2>
+                <div id="adminOrdersList">Yükleniyor...</div>
+            </div>
+
+            <div class="dash-card">
+                <h2 style="font-size:1.3rem; margin-bottom:16px;">Gelen Hızlı İletiler</h2>
+                <div id="adminMessagesList">Yükleniyor...</div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+    const SUPABASE_URL = "https://dbyfpcnlbhudpftmsets.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_Wzrerjnz6xZ5CB2IceJ1Fg_j3dSux0n";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Görünümler
+    const loginView = document.getElementById("loginView");
+    const registerView = document.getElementById("registerView");
+    const customerDashboard = document.getElementById("customerDashboard");
+    const adminDashboard = document.getElementById("adminDashboard");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    function showAlert(id, msg, isError = true) {
+        const el = document.getElementById(id);
+        el.textContent = msg;
+        el.className = "alert-box " + (isError ? "alert-error" : "alert-success");
+    }
+
+    function clearErrors(formId) {
+        document.querySelectorAll(`#${formId} input, #${formId} textarea`).forEach(el => el.classList.remove("input-error"));
+    }
+
+    // Ekran Geçişleri
+    document.getElementById("goToRegisterBtn").onclick = () => {
+        loginView.classList.add("hidden");
+        registerView.classList.remove("hidden");
+    };
+    document.getElementById("goToLoginBtn").onclick = () => {
+        registerView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+    };
+
+    // Oturum ve Kullanıcı Tanıma (Hatırlama) Kontrolü
+    async function initSession() {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session) {
+            loginView.classList.remove("hidden");
+            registerView.classList.add("hidden");
+            customerDashboard.classList.add("hidden");
+            adminDashboard.classList.add("hidden");
+            logoutBtn.classList.add("hidden");
+            return;
+        }
+
+        logoutBtn.classList.remove("hidden");
+        loginView.classList.add("hidden");
+        registerView.classList.add("hidden");
+
+        // Veritabanından profili çek (Kullanıcıyı tanı ve hatırladığın bilgileri getir)
+        const { data: profile } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
+
+        if (profile && profile.is_admin === true) {
+            // GİZLİ YÖNETİCİ PANELİNİ AÇ
+            customerDashboard.classList.add("hidden");
+            adminDashboard.classList.remove("hidden");
+            loadAdminData();
+        } else {
+            // MÜŞTERİ PANELİNİ AÇ VE BİLGİLERİ OTOMATİK DOLDUR
+            adminDashboard.classList.add("hidden");
+            customerDashboard.classList.remove("hidden");
+
+            const displayName = profile ? profile.full_name : session.user.email;
+            document.getElementById("welcomeUserName").textContent = displayName;
+            if (profile) {
+                document.getElementById("ordName").value = profile.full_name;
+                document.getElementById("ordPhone").value = profile.phone;
+            }
+            loadCustomerOrders();
+        }
+    }
+
+    // SIKI KAYIT DOĞRULAMA VE ÜYE OL İŞLEMİ
+    document.getElementById("registerForm").onsubmit = async (e) => {
+        e.preventDefault();
+        clearErrors("registerForm");
+
+        const nameEl = document.getElementById("regName");
+        const phoneEl = document.getElementById("regPhone");
+        const emailEl = document.getElementById("regEmail");
+        const passEl = document.getElementById("regPass");
+        const passConfEl = document.getElementById("regPassConfirm");
+
+        const name = nameEl.value.trim();
+        const phone = phoneEl.value.trim();
+        const email = emailEl.value.trim();
+        const pass = passEl.value;
+        const passConf = passConfEl.value;
+
+        // En ufak boş yerde veya hatalı formatta hata ver
+        if (!name || name.length < 3) {
+            nameEl.classList.add("input-error");
+            return showAlert("registerAlert", "Hata: Ad Soyad / Firma adı boş bırakılamaz (en az 3 karakter).");
+        }
+        if (!phone || phone.replace(/\D/g, "").length < 10) {
+            phoneEl.classList.add("input-error");
+            return showAlert("registerAlert", "Hata: Geçerli bir telefon numarası girmelisiniz (en az 10 hane).");
+        }
+        if (!email || !email.includes("@") || !email.includes(".")) {
+            emailEl.classList.add("input-error");
+            return showAlert("registerAlert", "Hata: Lütfen geçerli bir e-posta adresi girin.");
+        }
+        if (!pass || pass.length < 6) {
+            passEl.classList.add("input-error");
+            return showAlert("registerAlert", "Hata: Şifreniz en az 6 karakter olmalıdır.");
+        }
+        if (pass !== passConf) {
+            passConfEl.classList.add("input-error");
+            return showAlert("registerAlert", "Hata: Girdiğiniz şifreler birbiriyle eşleşmiyor.");
+        }
+
+        const btn = document.getElementById("registerSubmitBtn");
+        btn.disabled = true; btn.textContent = "Kaydediliyor...";
+
+        const { data, error } = await sb.auth.signUp({ email, password: pass });
+
+        if (error) {
+            btn.disabled = false; btn.textContent = "Kaydı Tamamla";
+            return showAlert("registerAlert", "Kayıt Hatası: " + error.message);
+        }
+
+        if (data.user) {
+            await sb.from("profiles").insert([{
+                id: data.user.id, email: email, full_name: name, phone: phone, is_admin: false
+            }]);
+        }
+
+        btn.disabled = false; btn.textContent = "Kaydı Tamamla";
+        initSession();
+    };
+
+    // GİRİŞ YAP İŞLEMİ
+    document.getElementById("loginForm").onsubmit = async (e) => {
+        e.preventDefault();
+        clearErrors("loginForm");
+
+        const emailEl = document.getElementById("loginEmail");
+        const passEl = document.getElementById("loginPass");
+        const email = emailEl.value.trim();
+        const pass = passEl.value;
+
+        if (!email) {
+            emailEl.classList.add("input-error");
+            return showAlert("loginAlert", "Hata: E-posta alanı boş bırakılamaz.");
+        }
+        if (!pass) {
+            passEl.classList.add("input-error");
+            return showAlert("loginAlert", "Hata: Şifre alanı boş bırakılamaz.");
+        }
+
+        const btn = document.getElementById("loginSubmitBtn");
+        btn.disabled = true; btn.textContent = "Kontrol Ediliyor...";
+
+        const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+
+        btn.disabled = false; btn.textContent = "Giriş Yap";
+        if (error) {
+            return showAlert("loginAlert", "Giriş başarısız: E-posta veya şifre hatalı.");
+        }
+        initSession();
+    };
+
+    // ÇIKIŞ YAP
+    logoutBtn.onclick = async () => {
+        await sb.auth.signOut();
+        initSession();
+    };
+
+    // SİPARİŞ OLUŞTURMA (MÜŞTERİ)
+    document.getElementById("orderForm").onsubmit = async (e) => {
+        e.preventDefault();
+        clearErrors("orderForm");
+
+        const nameEl = document.getElementById("ordName");
+        const phoneEl = document.getElementById("ordPhone");
+        const detailsEl = document.getElementById("ordDetails");
+        const service = document.getElementById("ordService").value;
+
+        const name = nameEl.value.trim();
+        const phone = phoneEl.value.trim();
+        const details = detailsEl.value.trim();
+
+        if (!name) { nameEl.classList.add("input-error"); return showAlert("orderAlert", "Hata: İsim / Firma alanı boş bırakılamaz."); }
+        if (!phone) { phoneEl.classList.add("input-error"); return showAlert("orderAlert", "Hata: Telefon alanı boş bırakılamaz."); }
+        if (!details) { detailsEl.classList.add("input-error"); return showAlert("orderAlert", "Hata: Proje detaylarını boş bırakamazsınız."); }
+
+        const btn = document.getElementById("orderSubmitBtn");
+        btn.disabled = true; btn.textContent = "Gönderiliyor...";
+
+        const { data: { user } } = await sb.auth.getUser();
+
+        const { error } = await sb.from("orders").insert([{
+            user_id: user.id, customer_name: name, customer_phone: phone, service_type: service, project_details: details
+        }]);
+
+        if (!error) {
+            await fetch("/api/notify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ type: "order", name, contact: `${phone} (${user.email})`, service, details })
+            });
+            showAlert("orderAlert", "Siparişiniz başarıyla oluşturuldu ve ekibimize iletildi!", false);
+            detailsEl.value = "";
+            loadCustomerOrders();
+        } else {
+            showAlert("orderAlert", "Hata: " + error.message);
+        }
+        btn.disabled = false; btn.textContent = "Siparişi Oluştur & Gönder";
+    };
+
+    // MÜŞTERİNİN KENDİ SİPARİŞLERİNİ LİSTELEME
+    async function loadCustomerOrders() {
+        const listEl = document.getElementById("customerOrdersList");
+        const { data: orders, error } = await sb.from("orders").select("*").order("created_at", { ascending: false });
+
+        if (error || !orders.length) {
+            listEl.innerHTML = "<p style='color:var(--ink-secondary);'>Henüz bir siparişiniz bulunmuyor.</p>";
+            return;
+        }
+
+        listEl.innerHTML = orders.map(o => `
+            <div class="order-item">
+                <div class="order-top">
+                    <strong>${o.service_type}</strong>
+                    <span class="badge">${o.status}</span>
+                </div>
+                <p style="font-size:0.84rem; color:var(--ink-secondary); margin-bottom:6px;">${o.customer_name} • ${new Date(o.created_at).toLocaleDateString("tr-TR")}</p>
+                <p style="font-size:0.9rem;">${o.project_details}</p>
+            </div>
+        `).join("");
+    }
+
+    // ÜYE OLMADAN HIZLI İLETİ
+    document.getElementById("quickMsgForm").onsubmit = async (e) => {
+        e.preventDefault();
+        clearErrors("quickMsgForm");
+
+        const nameEl = document.getElementById("msgName");
+        const contactEl = document.getElementById("msgContact");
+        const textEl = document.getElementById("msgText");
+
+        if (!nameEl.value.trim()) { nameEl.classList.add("input-error"); return showAlert("quickAlert", "Hata: Adınızı boş bırakamazsınız."); }
+        if (!contactEl.value.trim()) { contactEl.classList.add("input-error"); return showAlert("quickAlert", "Hata: İletişim bilginizi boş bırakamazsınız."); }
+        if (!textEl.value.trim()) { textEl.classList.add("input-error"); return showAlert("quickAlert", "Hata: Mesaj alanını boş bırakamazsınız."); }
+
+        const btn = document.getElementById("quickSubmitBtn");
+        btn.disabled = true; btn.textContent = "Gönderiliyor...";
+
+        await sb.from("messages").insert([{
+            sender_name: nameEl.value.trim(), sender_contact: contactEl.value.trim(), message: textEl.value.trim()
+        }]);
+
+        await fetch("/api/notify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ type: "message", name: nameEl.value.trim(), contact: contactEl.value.trim(), details: textEl.value.trim() })
+        });
+
+        showAlert("quickAlert", "İletiniz doğrudan e-posta adresimize gönderildi!", false);
+        document.getElementById("quickMsgForm").reset();
+        btn.disabled = false; btn.textContent = "İleti Gönder";
+    };
+
+    // GİZLİ YÖNETİCİ (ADMIN) VERİLERİNİ YÜKLEME VE DURUM GÜNCELLEME
+    async function loadAdminData() {
+        const ordersEl = document.getElementById("adminOrdersList");
+        const msgsEl = document.getElementById("adminMessagesList");
+
+        const { data: allOrders } = await sb.from("orders").select("*").order("created_at", { ascending: false });
+        if (!allOrders || !allOrders.length) {
+            ordersEl.innerHTML = "<p style='color:var(--ink-secondary);'>Henüz sipariş yok.</p>";
+        } else {
+            ordersEl.innerHTML = allOrders.map(o => `
+                <div class="order-item">
+                    <div class="order-top">
+                        <strong>${o.customer_name} (${o.customer_phone})</strong>
+                        <select class="status-select" onchange="updateOrderStatus('${o.id}', this.value)">
+                            <option value="Taslak Hazırlanıyor" ${o.status === 'Taslak Hazırlanıyor' ? 'selected' : ''}>Taslak Hazırlanıyor</option>
+                            <option value="Onay Bekliyor" ${o.status === 'Onay Bekliyor' ? 'selected' : ''}>Onay Bekliyor</option>
+                            <option value="Kodlama Aşamasında" ${o.status === 'Kodlama Aşamasında' ? 'selected' : ''}>Kodlama Aşamasında</option>
+                            <option value="Yayında (Tamamlandı)" ${o.status === 'Yayında (Tamamlandı)' ? 'selected' : ''}>Yayında (Tamamlandı)</option>
+                        </select>
+                    </div>
+                    <p style="font-size:0.84rem; color:var(--accent); font-weight:600; margin-bottom:4px;">${o.service_type} • ${new Date(o.created_at).toLocaleDateString("tr-TR")}</p>
+                    <p style="font-size:0.9rem;">${o.project_details}</p>
+                </div>
+            `).join("");
+        }
+
+        const { data: allMsgs } = await sb.from("messages").select("*").order("created_at", { ascending: false });
+        if (!allMsgs || !allMsgs.length) {
+            msgsEl.innerHTML = "<p style='color:var(--ink-secondary);'>Henüz hızlı ileti yok.</p>";
+        } else {
+            msgsEl.innerHTML = allMsgs.map(m => `
+                <div class="order-item">
+                    <div class="order-top">
+                        <strong>${m.sender_name}</strong>
+                        <span style="font-size:0.8rem; color:var(--ink-muted);">${new Date(m.created_at).toLocaleDateString("tr-TR")}</span>
+                    </div>
+                    <p style="font-size:0.84rem; color:var(--accent); margin-bottom:6px;">İletişim: ${m.sender_contact}</p>
+                    <p style="font-size:0.9rem;">${m.message}</p>
+                </div>
+            `).join("");
+        }
+    }
+
+    window.updateOrderStatus = async (orderId, newStatus) => {
+        const { error } = await sb.from("orders").update({ status: newStatus }).eq("id", orderId);
+        if (error) alert("Güncelleme hatası: " + error.message);
+        else alert("Sipariş durumu '" + newStatus + "' olarak güncellendi!");
+    };
+
+    document.getElementById("refreshAdminBtn").onclick = loadAdminData;
+
+    initSession();
+</script>
+</body>
+</html>
