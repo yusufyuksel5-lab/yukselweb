@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
 
 Sitemap: https://yukselweb.com.tr/sitemap.xml
 

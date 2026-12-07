@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Yönetici Paneli | Yüksel Tasarım & Web</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .admin-access-wrap{width:min(100% - 32px,520px);margin:clamp(40px,9vh,100px) auto}.admin-access-wrap h1,.admin-main h1{font-family:'Instrument Serif',serif;font-weight:400}.admin-private-note{padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--bg-alt);color:var(--ink-secondary);font-size:.9rem}.admin-main{width:min(100% - 32px,1240px);margin:36px auto 72px}.admin-main[hidden],.admin-access-wrap[hidden]{display:none!important}.admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.admin-grid .card-box{min-width:0}.admin-wide{grid-column:1/-1}.admin-list{display:grid;gap:12px}.admin-record{padding:16px;border:1px solid var(--border);border-radius:12px;overflow-wrap:anywhere}.admin-record p{margin:8px 0}.admin-record-meta{color:var(--ink-secondary);font-size:.88rem}.admin-status-select{min-width:180px;padding:9px;border:1px solid var(--border);border-radius:8px;background:#fff}.admin-stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}.admin-stat-row .stat-card{min-width:0}.admin-flash{margin:0 0 16px}.admin-project-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.admin-project-form .form-group{margin:0}.admin-project-form .wide{grid-column:1/-1}.admin-project-form .checkline{display:flex;align-items:center;gap:8px}.admin-record-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}@media(max-width:760px){.admin-grid{grid-template-columns:1fr}.admin-wide{grid-column:auto}.admin-stat-row{gap:8px}.admin-stat-row .stat-card{padding:14px 10px}.admin-toolbar{align-items:flex-start}.admin-project-form{grid-template-columns:1fr}.admin-project-form .wide{grid-column:auto}}
+  </style>
+</head>
+<body>
+<header class="site-header"><div class="container nav-inner"><a href="index.html" class="brand"><img class="brand-logo" src="brand-logo.png?v=2" width="500" height="206" decoding="async" alt="Yüksel Tasarım & Web"></a><div class="nav-actions"><a href="index.html" class="btn btn-outline btn-sm">Ana sayfa</a><button id="adminLogout" class="btn btn-dark btn-sm" type="button" hidden>Çıkış</button></div></div></header>
+<main>
+  <section id="adminAccess" class="admin-access-wrap">
+    <div class="card-box"><p class="eyebrow">Özel yönetici erişimi</p><h1>Yönetici girişi</h1><p class="admin-private-note">Bu alan yalnızca yetkili yönetici hesabı içindir. Kayıt oluşturma kapalıdır.</p><div id="loginAlert" class="alert-banner hidden" role="status" aria-live="polite"></div>
+      <form id="adminLoginForm"><div class="form-group"><label for="adminEmail">Yönetici e-posta adresi</label><input id="adminEmail" type="email" autocomplete="username" required></div><div class="form-group"><label for="adminPassword">Şifre</label><input id="adminPassword" type="password" autocomplete="current-password" required></div><button id="adminLoginButton" class="btn btn-dark btn-full" type="submit">Güvenli giriş yap</button></form><p class="form-hint" style="margin-top:16px">Hesap oluşturma bu ekranda bulunmaz.</p>
+    </div>
+  </section>
+  <section id="accessDenied" class="admin-access-wrap" hidden><div class="card-box"><p class="eyebrow">Erişim reddedildi</p><h1>Bu hesap yönetici değil.</h1><p>Yönetim alanı yalnızca yetkili hesapla açılır. Diğer hesabınız açıksa müşteri panelinden çıkış yapıp yönetici hesabınızla giriş yapın.</p><a class="btn btn-dark" href="panel.html">Müşteri paneline git</a></div></section>
+  <section id="adminDashboard" class="admin-main" hidden>
+    <div class="admin-toolbar"><div><p class="eyebrow">Yönetici kontrol merkezi</p><h1>Site yönetimi</h1><p id="adminIdentity" class="admin-record-meta"></p></div><button id="refreshAdmin" class="btn btn-outline" type="button">Yenile</button></div>
+    <div id="dashboardAlert" class="alert-banner hidden admin-flash" role="status" aria-live="polite"></div>
+    <div class="admin-stat-row"><div class="stat-card"><strong id="orderCount">—</strong><span>Sipariş</span></div><div class="stat-card"><strong id="messageCount">—</strong><span>İleti</span></div><div class="stat-card"><strong id="reviewCount">—</strong><span>Onay bekleyen yorum</span></div></div>
+    <div class="admin-grid">
+      <section class="card-box"><h2>Projeyi portföye ekle</h2><p>Yalnızca paylaşım izni alınmış işleri yayınlayın.</p><form id="projectForm" class="admin-project-form"><div class="form-group"><label for="projectTitle">Proje adı</label><input id="projectTitle" required maxlength="120"></div><div class="form-group"><label for="projectService">Hizmet türü</label><input id="projectService" required maxlength="100"></div><div class="form-group wide"><label for="projectSummary">Kısa özet</label><textarea id="projectSummary" required minlength="20" maxlength="400" rows="3"></textarea></div><div class="form-group wide"><label for="projectDetails">Kapsam ve sonuç</label><textarea id="projectDetails" required minlength="20" maxlength="2000" rows="4"></textarea></div><div class="form-group wide"><label for="projectUrl">Canlı adres (isteğe bağlı)</label><input id="projectUrl" type="url" placeholder="https://"></div><label class="checkline wide"><input id="projectPublished" type="checkbox"> Kaydedince yayımla</label><button class="btn btn-dark wide" type="submit">Projeyi kaydet</button></form><h3>Portföy projeleri</h3><div id="projectList" class="admin-list">Yükleniyor…</div></section>
+      <section class="card-box"><h2>Yorum moderasyonu</h2><p>Yayın öncesi yorumları inceleyin.</p><div id="reviewList" class="admin-list">Yükleniyor…</div></section>
+      <section class="card-box"><h2>Siparişler</h2><div id="orderList" class="admin-list">Yükleniyor…</div></section>
+      <section class="card-box"><h2>Gelen iletiler</h2><div id="messageList" class="admin-list">Yükleniyor…</div></section>
+    </div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const OWNER_EMAIL = "yusufyuksel0005@gmail.com";
+  const db = window.supabase.createClient("https://dbyfpcnlbhudpftmsets.supabase.co", "sb_publishable_Wzrerjnz6xZ5CB2IceJ1Fg_j3dSux0n");
+  let owner = null;
+  const $ = (id) => document.getElementById(id);
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function flash(message, error=true) { const el=$("dashboardAlert"); el.textContent=message; el.className=`alert-banner admin-flash ${error?"alert-error":"alert-success"}`; }
+  function loginFlash(message) { const el=$("loginAlert"); el.textContent=message; el.className="alert-banner alert-error"; }
+  function showDenied() { $("adminAccess").hidden=true; $("adminDashboard").hidden=true; $("accessDenied").hidden=false; $("adminLogout").hidden=false; }
+  async function startAdmin() {
+    const {data:{user},error}=await db.auth.getUser();
+    if(error || !user) { $("adminAccess").hidden=false; $("adminDashboard").hidden=true; $("accessDenied").hidden=true; $("adminLogout").hidden=true; return false; }
+    if((user.email||"").trim().toLowerCase()!==OWNER_EMAIL || !user.email_confirmed_at) { showDenied(); return false; }
+    owner=user; $("adminAccess").hidden=true; $("accessDenied").hidden=true; $("adminDashboard").hidden=false; $("adminLogout").hidden=false; $("adminIdentity").textContent=`Yetkili hesap: ${user.email}`;
+    await loadDashboard(); return true;
+  }
+  async function loadDashboard() {
+    if(!owner) return;
+    const [orders,messages,reviews,projects]=await Promise.all([
+      db.from("orders").select("id,customer_name,customer_phone,service_type,project_details,status,created_at").order("created_at",{ascending:false}),
+      db.from("messages").select("id,sender_name,sender_contact,message,created_at").order("created_at",{ascending:false}),
+      db.from("portfolio_reviews").select("id,project_id,body,rating,created_at").eq("approved",false).order("created_at",{ascending:false}),
+      db.from("portfolio_projects").select("id,title,service,published,created_at").order("created_at",{ascending:false})
+    ]);
+    if(orders.error||messages.error||reviews.error||projects.error) flash("Yönetici erişimi doğrulanamadı. Supabase güvenlik SQL’inin uygulanmış olduğunu kontrol edin.");
+    const os=orders.data||[], ms=messages.data||[], rs=reviews.data||[], ps=projects.data||[];
+    $("orderCount").textContent=os.length; $("messageCount").textContent=ms.length; $("reviewCount").textContent=rs.length;
+    $("orderList").innerHTML=os.length?os.map(o=>`<article class="admin-record"><div class="admin-record-head"><strong>${esc(o.customer_name)} · ${esc(o.customer_phone)}</strong><span class="admin-record-meta">${esc(o.service_type)}</span></div><p>${esc(o.project_details)}</p><select class="admin-status-select" data-order-id="${esc(o.id)}" aria-label="Sipariş durumu"><option ${o.status==="İhtiyaç Analizi"?"selected":""}>İhtiyaç Analizi</option><option ${o.status==="Taslak Hazırlanıyor"?"selected":""}>Taslak Hazırlanıyor</option><option ${o.status==="Kodlama & İçerik"?"selected":""}>Kodlama & İçerik</option><option ${o.status==="Yayında"?"selected":""}>Yayında</option></select></article>`).join(""):"<p>Henüz sipariş yok.</p>";
+    $("messageList").innerHTML=ms.length?ms.map(m=>`<article class="admin-record"><strong>${esc(m.sender_name)}</strong><p class="admin-record-meta">${esc(m.sender_contact)} · ${m.created_at?new Date(m.created_at).toLocaleDateString("tr-TR"):""}</p><p>${esc(m.message)}</p></article>`).join(""):"<p>Henüz ileti yok.</p>";
+    $("reviewList").innerHTML=rs.length?rs.map(r=>`<article class="admin-record"><strong>${Number(r.rating)}/5</strong><p>${esc(r.body)}</p><button class="btn btn-outline btn-sm" data-approve-review="${esc(r.id)}">Yorumu yayımla</button></article>`).join(""):"<p>Onay bekleyen yorum yok.</p>";
+    $("projectList").innerHTML=ps.length?ps.map(p=>`<article class="admin-record"><div class="admin-record-head"><strong>${esc(p.title)}</strong><label><input type="checkbox" data-publish-project="${esc(p.id)}" ${p.published?"checked":""}> Yayında</label></div><p class="admin-record-meta">${esc(p.service)}</p></article>`).join(""):"<p>Henüz proje eklenmedi.</p>";
+  }
+  $("adminLoginForm").addEventListener("submit",async event=>{event.preventDefault();const button=$("adminLoginButton");button.disabled=true;button.textContent="Kontrol ediliyor…";const {error}=await db.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});button.disabled=false;button.textContent="Güvenli giriş yap";if(error){loginFlash("Giriş başarısız. E-posta ve şifreni kontrol et.");return;}await startAdmin();if($("accessDenied").hidden&&$("adminDashboard").hidden)loginFlash("Yönetici hesabı doğrulanamadı. E-posta adresini ve Supabase ayarlarını kontrol et.");});
+  $("adminLogout").addEventListener("click",async()=>{await db.auth.signOut();owner=null;$("adminDashboard").hidden=true;$("accessDenied").hidden=true;$("adminAccess").hidden=false;$("adminLogout").hidden=true;});
+  $("refreshAdmin").addEventListener("click",loadDashboard);
+  $("projectForm").addEventListener("submit",async event=>{event.preventDefault();if(!owner)return;const val=id=>$(id).value.trim();const {error}=await db.from("portfolio_projects").insert({title:val("projectTitle"),service:val("projectService"),summary:val("projectSummary"),details:val("projectDetails"),project_url:val("projectUrl")||null,published:$("projectPublished").checked,created_by:owner.id});if(error){flash("Proje kaydedilemedi. Güvenlik SQL’ini ve tablo kurulumunu kontrol edin.");return;}event.currentTarget.reset();flash("Proje kaydedildi.",false);await loadDashboard();});
+  $("adminDashboard").addEventListener("change",async event=>{if(!owner)return;const projectId=event.target.dataset.publishProject,orderId=event.target.dataset.orderId;if(projectId){const {error}=await db.from("portfolio_projects").update({published:event.target.checked}).eq("id",projectId);if(error)flash("Yayın durumu değiştirilemedi.");else await loadDashboard();}if(orderId){const {error}=await db.from("orders").update({status:event.target.value}).eq("id",orderId);if(error)flash("Sipariş durumu değiştirilemedi.");else await loadDashboard();}});
+  $("adminDashboard").addEventListener("click",async event=>{const reviewId=event.target.dataset.approveReview;if(!owner||!reviewId)return;const {error}=await db.from("portfolio_reviews").update({approved:true}).eq("id",reviewId);if(error)flash("Yorum yayımlanamadı.");else{flash("Yorum yayımlandı.",false);await loadDashboard();}});
+  (async()=>{const {data:{session}}=await db.auth.getSession();if(session)await startAdmin();})();
+})();
+</script>
+</body>
+</html>

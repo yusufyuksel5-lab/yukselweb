@@ -340,6 +340,7 @@
     // 1. SUPABASE BİLGİLERİNİZ (HAZIR GÖMÜLÜ)
     const SUPABASE_URL = "https://dbyfpcnlbhudpftmsets.supabase.co";
     const SUPABASE_KEY = "sb_publishable_Wzrerjnz6xZ5CB2IceJ1Fg_j3dSux0n";
+    const OWNER_ADMIN_EMAIL = "yusufyuksel0005@gmail.com";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     // 2. GOOGLE APPS SCRIPT MAIL URL'NİZİ BURAYA YAPIŞTIRIN
@@ -402,20 +403,16 @@
         const { data: prof } = await sb.from("profiles").select("id,full_name,phone,role").eq("id", currentUser.id).single();
         currentProfile = prof || { full_name: currentUser.email, phone: "", role: "customer" };
 
-        if (currentProfile.role === "admin") {
-            document.getElementById("adminSection").classList.remove("hidden");
-            document.getElementById("customerSection").classList.add("hidden");
-            loadAdminDashboard();
-            loadAdminProjects();
-            loadAdminReviews();
-        } else {
-            document.getElementById("customerSection").classList.remove("hidden");
-            document.getElementById("adminSection").classList.add("hidden");
-            document.getElementById("custWelcomeName").textContent = currentProfile.full_name;
-            document.getElementById("ordName").value = currentProfile.full_name || "";
-            document.getElementById("ordPhone").value = currentProfile.phone || "";
-            loadCustomerOrders();
+        document.getElementById("adminSection").classList.add("hidden");
+        if ((currentUser.email || "").trim().toLowerCase() === OWNER_ADMIN_EMAIL) {
+            window.location.replace("admin.html");
+            return;
         }
+        document.getElementById("customerSection").classList.remove("hidden");
+        document.getElementById("custWelcomeName").textContent = currentProfile.full_name;
+        document.getElementById("ordName").value = currentProfile.full_name || "";
+        document.getElementById("ordPhone").value = currentProfile.phone || "";
+        loadCustomerOrders();
     }
 
     // Giriş Yap
