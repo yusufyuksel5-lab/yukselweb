@@ -1131,3 +1131,6 @@ main :where(section,article,div){min-width:0}
 .btn-outline-danger{border-radius:8px;min-height:46px;padding:10px 16px}
 @media(max-width:850px){.account-page{padding-top:26px}.account-layout{gap:18px}.account-aside{grid-template-columns:minmax(190px,.8fr) minmax(0,1.2fr)}.account-intro{padding:clamp(28px,5vw,42px)}}
 @media(max-width:600px){.hero{padding-top:44px;padding-bottom:58px}.studio-preview{transform:none}.service-preview-grid a{min-height:165px;padding:19px}.account-page{padding-top:18px}.account-intro{padding:25px 22px;border-radius:13px}.account-intro h1{font-size:2.35rem}.account-summary-card{padding:15px;gap:12px}.account-summary-avatar{width:58px;height:58px}.account-summary-card>strong{margin:0}.account-card{padding:22px 18px;border-radius:11px}.account-step{font-size:.66rem}.account-section-heading{gap:12px}.avatar-editor{padding:14px;gap:13px}.avatar-editor-image{width:64px;height:64px}.avatar-editor-actions{gap:8px}.account-save-row{grid-template-columns:1fr;gap:12px}.account-save-row .btn{width:100%;min-width:0}.account-delete-copy{padding:15px}.delete-request-form{gap:14px}.check-row{font-size:.84rem}}
+
+/* Editable hero text parts keep natural word spacing when changed from the admin. */
+.hero-top h1 [data-site-key="home.hero.titleStart"], .hero-top h1 [data-site-key="home.hero.titleFocus"] { margin-right: .18em; }

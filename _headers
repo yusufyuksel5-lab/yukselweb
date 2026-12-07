@@ -15,6 +15,9 @@
 /style.css
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+/site-content.js
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+
 /js.js
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
